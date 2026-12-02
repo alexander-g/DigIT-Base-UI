@@ -40,7 +40,8 @@ extends preact.Component<P> {
 
 
     render(_props:P): JSX.Element {
-        return <div class="ui tiny modal" id="settings-dialog" ref={this.ref}>
+        return <>
+        <div class="ui tiny modal" id="settings-dialog" ref={this.ref}>
             {
                 this.$cancel_ok.value? <i class="close icon"></i> : null
             }
@@ -56,6 +57,8 @@ extends preact.Component<P> {
                 />
             </div>
         </div>
+        <ProgressModal ref={this.progress_modal_ref}/>
+        </>
     }
 
     /** @virtual The main content, what to display in the modal */
@@ -107,14 +110,23 @@ extends preact.Component<P> {
             return settings as Error;
         }
         
-        const status:true|Error = await this.props.settingshandler.store(settings)
-        if(status instanceof Error){
+        const status:true|Error = 
+            await this.props.settingshandler.store(settings, this.on_save_progress)
+        if(status instanceof Error)
             show_error_toast('Could not save settings', status as Error)
-        }
+        
+        this.progress_modal_ref.current?.hide()
         await this.#load_settings()
         $(this.ref.current).modal('hide')
         return true;
     }
+
+    on_save_progress = (status:{percent:number, message:string}) => {
+        this.progress_modal_ref.current
+            ?.show_downloading(status.percent, status.message)
+    }
+
+    progress_modal_ref: preact.RefObject<ProgressModal> = preact.createRef()
 }
 
 
@@ -410,5 +422,63 @@ export class CheckboxedField extends preact.Component<CheckboxedFieldProps> {
     get_value(): boolean {
         return this.$checkbox_value.value;
     }
-
 }
+
+
+
+class ProgressModal extends preact.Component {
+    render(): JSX.Element {
+        return <div class="ui small modal" ref={this.ref}>
+            <div class="content">
+                <p>{this.$message}</p>
+                <div 
+                    class = "ui progress" 
+                    style = {{marginTop:"30px"}}
+                    ref   = {this.progress_ref}
+                >
+                    <div class="bar">
+                        <div class="progress"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    $message: Signal<string> = new Signal('Downloading...')
+
+
+    show_downloading(percent:number = 0, message?:string) {
+        // TODO: add info what we are downloading
+        const already_active:boolean = $(this.ref.current).modal('is active')
+        if(!already_active)
+            $(this.ref.current).modal({
+                closable:  false, 
+                onDeny:    () => false,
+                onApprove: () => false,
+            }).modal('show')
+
+        this.$message.value = message ?? 'Downloading...'
+
+        if(percent == 0)
+            $(this.progress_ref.current).progress('reset');
+        else
+            $(this.progress_ref.current).progress({percent, duration:0});
+    }
+
+    show_error(message:string) {
+        $(this.ref.current).modal({
+            closable: true,
+        }).modal('show')
+        this.$message.value = message
+        $(this.progress_ref.current).progress('set error')
+    }
+
+    hide() {
+        $(this.ref.current).modal('hide')
+    }
+
+
+    ref:          preact.RefObject<HTMLDivElement> = preact.createRef()
+    progress_ref: preact.RefObject<HTMLDivElement> = preact.createRef()
+}
+

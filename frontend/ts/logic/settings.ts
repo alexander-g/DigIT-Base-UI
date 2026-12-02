@@ -54,8 +54,12 @@ function find_modelinfo(models:ModelInfo[], modelname:string): ModelInfo|null {
 export abstract class SettingsHandler<S  extends Settings = Settings> {
     /** Load settings from persistent storage */
     abstract load(): Promise<SettingsResponse<S>|Error>;
+    
     /** Store settings to persistent storage */
-    abstract store(settings:S): Promise<true|Error>;
+    abstract store(
+        settings:     S, 
+        progress_cb?: (status:{percent:number, message:string}) => unknown
+    ): Promise<true|Error>;
 }
 
 
