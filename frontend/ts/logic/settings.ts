@@ -65,11 +65,13 @@ export abstract class SettingsHandler<S  extends Settings = Settings> {
 
 export abstract class RemoteSettingsHandler<S extends Settings> 
 extends SettingsHandler<S> {
-    url: string;
+    url:      string;
+    base_url: string;
 
     constructor(base_url?: string ){
         super()
-        this.url = (base_url ? `${base_url}/` : '') + 'settings'
+        this.base_url = (base_url ? `${base_url}/` : '') 
+        this.url = this.base_url + 'settings'
     };
 
     async load(): Promise<SettingsResponse<S>|Error> {

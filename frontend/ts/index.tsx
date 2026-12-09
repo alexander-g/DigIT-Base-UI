@@ -55,9 +55,13 @@ SETTINSMODAL extends SettingsModal<SETTINGS>,
 
         /** The state of the app where all data is stored */
         appstate: APPSTATE = new options.AppState()
+        
         /** Backend constructor, needed downstream */
         backend:  ProcessingBackendConstructor<APPSTATE> = options.backend;
 
+        /** Settings handler, for downstream */
+        settingshandler:settings.SettingsHandler<SETTINGS> = options.settingshandler
+        
         
         settings_modal: preact.RefObject<SettingsModal> = preact.createRef()
 

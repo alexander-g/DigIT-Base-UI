@@ -101,21 +101,31 @@ extends preact.Component<P> {
         return false;
     }
 
-    async save_settings(): Promise<true|Error> {
+    async save_settings(settings?:S): Promise<true|Error> {
         this.$saving.value = true;
-        const settings:S|Error = this.collect_settings_from_widgets()
-        if(settings instanceof Error){
-            console.error(settings.message)
-            $(this.ref.current).modal('hide')
-            return settings as Error;
+
+        if(settings == undefined) {
+            const collected:S|Error = this.collect_settings_from_widgets()
+            if(collected instanceof Error){
+                console.error(collected as Error)
+                // $(this.ref.current).modal('hide')
+                return collected as Error;
+            }
+            // else
+            settings = collected
         }
-        
+
+
         const status:true|Error = 
             await this.props.settingshandler.store(settings, this.on_save_progress)
-        if(status instanceof Error)
-            show_error_toast('Could not save settings', status as Error)
-        
         this.progress_modal_ref.current?.hide()
+        this.$saving.value = false;
+
+        if(status instanceof Error) {
+            show_error_toast('Could not save settings', status as Error)
+            return status as Error
+        }
+        
         await this.#load_settings()
         $(this.ref.current).modal('hide')
         return true;
