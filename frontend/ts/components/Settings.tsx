@@ -1,5 +1,5 @@
-import { JSX, preact, Signal } from "../dep.ts"
-import * as settings           from "../logic/settings.ts";
+import { JSX, preact, Signal, signals } from "../dep.ts"
+import * as settings                    from "../logic/settings.ts";
 import type { 
     ModelInfo, 
     Settings, 
@@ -180,6 +180,8 @@ type ModelDropdownProps = {
     available_models?: ModelInfo[];
     /** Which option is displayed in the model selection dropdown (not yet saved) */
     selected_model:    string|undefined;
+
+    on_change?:        (modelname:string) => void
 }
 
 
@@ -194,7 +196,9 @@ class ModelDropdown extends preact.Component<ModelDropdownProps> {
             <div class="ui dropdown selection" id="settings-active-model" ref={this.dropdown_ref}>
                 <input type="hidden" name="active-model" />
                 <i class="dropdown icon"></i>
-                <div class="default text"></div>
+                <div class="default text">
+                    Select model
+                </div>
                 <div class="menu">
                     {/* NOTE: children inserted here by Fomantic */}
                 </div>
@@ -236,10 +240,11 @@ class ModelDropdown extends preact.Component<ModelDropdownProps> {
             
 
             $(dropdown_el).dropdown({
-                values:      dropdown_items, 
+                placeholder: 'Select model',
+                values:      dropdown_items,
                 showOnFocus: false,
-                onChange:    (_i:number, _modelname:string) => {
-                    //props.$selected_model.value = modelname
+                onChange:    (_i:number, modelname:string) => {
+                    props.on_change?.(modelname)
                 },
             })
         }
@@ -260,17 +265,15 @@ type ModelSelectionProps = {
     label:             string;
 }
 
-/** Dropdown to select a model and additiona infobox with known classes 
+/** Dropdown to select a model and additional infobox with known classes 
  *  for the selected model. */
 export class ModelSelection extends preact.Component<ModelSelectionProps> {
-    private dropdown_ref:preact.RefObject<ModelDropdown> = preact.createRef()
-    //private $selected_model: Signal<string|undefined>    = new Signal()
+
+    public $selected_model: Readonly<Signal<string|undefined>> = signals.computed(
+        () => this.$_selected_model.value
+    )
 
     render(props:ModelSelectionProps): JSX.Element {
-        //if(this.$selected_model.value == undefined)
-        //    this.$selected_model.value = props.active_model;
-        
-        //const modelname:string|undefined = this.$selected_model.value
         const modelname:string|undefined = props.active_model;
         
         let known_classes: JSX.Element|undefined;
@@ -289,6 +292,9 @@ export class ModelSelection extends preact.Component<ModelSelectionProps> {
                 available_models = {props.available_models}
                 selected_model   = {modelname}
                 ref              = {this.dropdown_ref}
+                on_change        = {
+                    (modelname:string) => this.$_selected_model.value = modelname
+                }
             />
 
             { known_classes }
@@ -299,6 +305,9 @@ export class ModelSelection extends preact.Component<ModelSelectionProps> {
     get_selected(): ModelInfo|undefined {
         return this.dropdown_ref.current?.get_selected();
     }
+
+    private dropdown_ref:preact.RefObject<ModelDropdown> = preact.createRef()
+    private $_selected_model: Signal<string|undefined>    = new Signal()
 }
 
 
