@@ -22,6 +22,7 @@ export {
     SettingsModal,
     CheckboxedField,
     ModelSelection,
+    ProgressModal,
     type SettingsModalProps,
 } from "./ts/components/Settings.tsx";
 export { TopMenu, type TopMenuProps } from "./ts/components/TopMenu.tsx";

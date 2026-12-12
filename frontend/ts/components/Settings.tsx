@@ -436,7 +436,7 @@ export class CheckboxedField extends preact.Component<CheckboxedFieldProps> {
 
 
 
-class ProgressModal extends preact.Component {
+export class ProgressModal extends preact.Component {
     render(): JSX.Element {
         return <div class="ui small modal" ref={this.ref}>
             <div class="content">
