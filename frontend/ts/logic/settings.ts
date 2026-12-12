@@ -18,7 +18,7 @@ export type Settings<MODELTYPES extends string = never> = {
 type ModelTypesOfSettings<S extends Settings> = keyof S['active_models']
 
 /** Currently set model names by type */
-export type ActiveModels<MODELTYPES extends string> = Record<MODELTYPES, string>
+export type ActiveModels<MODELTYPES extends string> = Record<MODELTYPES, string|undefined>
 
 /** Available models and their properties by type */
 export type AvailableModels<S extends Settings> 

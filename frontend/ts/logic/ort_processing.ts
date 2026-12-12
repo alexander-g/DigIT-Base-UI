@@ -17,7 +17,11 @@ extends DetectionModule<File,R> {
 
         // initialize
         if(this.#session == null) {
-            const active_model:string = this.settings.active_models.detection;
+            const active_model:string|undefined = 
+                this.settings.active_models.detection;
+            if(active_model == null)
+                return new this.ResultClass('failed', 'No model selected')
+
             const model_path:string = modelname_to_path(active_model);
             const initresult:ort.Session|Error 
                 = await ort.SingleImageSession.initialize(model_path)

@@ -246,7 +246,7 @@ export function has_property_of_type<K extends string, T extends Record<never, u
     key:            K,
     validate_fn:    (x:unknown) => P | null
 ): x is T & Record<K, P> {
-    return has_property(x, key) && (validate_fn(x[key]) != null)
+    return has_property(x, key) && (validate_fn(x[key]) !== null)
 }
 
 /** Validate if the input is a string. @returns either the string or null */
