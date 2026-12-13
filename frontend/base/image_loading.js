@@ -58,9 +58,9 @@ BaseImageLoading = class {
     }
     
     static scroll_to_filename(filename){
-        var $root       = $(`tr.ui.title[filename="${filename}"]`)
-        var top         = $root.attr('top')
+        const $root = $(`tr.ui.title[filename="${filename}"]`)
         setTimeout(() => {
+            const top = $root.offset().top
             window.scrollTo( {top:top, behavior:'smooth'} )
         }, 10);
     }

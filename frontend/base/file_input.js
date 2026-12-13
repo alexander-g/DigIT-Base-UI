@@ -71,10 +71,6 @@ BaseFileInput = class {
             
             const $trow = $("template#filetable-row-template").tmpl([{filename:f.name}])
             $trow.appendTo($filetable.find('tbody'));
-            //get the y-coordinate of the row, as long as all rows are closed
-            //would be unreliable later on
-            //FIXME: works only if visible
-            $trow.first().attr('top', $trow.offset().top)
 
             $filetable.find('thead th#files-loaded-column-header').text(`${i+1} File${(i+1==1)?'':'s'} Loaded`)
             $modal.find('.progress').progress('set progress', i)
