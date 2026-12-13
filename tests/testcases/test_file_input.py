@@ -26,6 +26,17 @@ class TestBasic(BaseCase):
         #wait for the image to display
         self.wait_for_element_not_visible('[filename="test_image1.jpg"]:contains("Loading")', timeout=6)
         assert self.is_element_visible('[filename="test_image1.jpg"] img')
+
+        from selenium.webdriver.common.keys import Keys
+        #open previous row via Up key
+        self.send_keys('body', Keys.ARROW_UP)
+        self.wait_for_element_not_visible('[filename="test_image0.jpg"]:contains("Loading")', timeout=6)
+        assert self.is_element_visible('[filename="test_image0.jpg"] img')
+
+        #open next row via Down key
+        self.send_keys('body', Keys.ARROW_DOWN)
+        assert self.is_element_visible('[filename="test_image1.jpg"] img')
+        assert not self.is_element_visible('[filename="test_image0.jpg"] img')
         
         if self.demo_mode:
             self.sleep(1)

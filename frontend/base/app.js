@@ -23,12 +23,38 @@ BaseApp = class {
             duration:  0, 
             onOpening: function() { GLOBAL.App.ImageLoading.on_accordion_open(this) },
         })
+        $(document).on('keydown', event => this.on_filetable_keydown(event))
 
         $('.tabs.menu .item').tab({onLoad: path => {
             if(path=='training')
                 this.Training.refresh_tab()
         } });
         this.FileInput.setup_drag_and_drop()
+    }
+
+    static on_filetable_keydown(event){
+        if(event.key != 'ArrowUp' && event.key != 'ArrowDown')
+            return;
+        if(!$('#filetable').is(':visible'))
+            return;
+        if($(event.target).is('input, textarea, select') || $('.ui.modal.active, .ui.dropdown.visible').length)
+            return;
+
+        const $rows = $('#filetable tbody tr.title.table-row')
+        if($rows.length == 0)
+            return;
+
+        const $active    = $rows.filter('.active')
+        const active_idx = $rows.index($active)
+        const delta      = (event.key == 'ArrowDown') ? 1 : -1
+        const next_idx   = ($active.length == 0)
+            ? ((delta > 0) ? 0 : $rows.length - 1)
+            : active_idx + delta
+        if(next_idx < 0 || next_idx >= $rows.length)
+            return;
+
+        event.preventDefault()
+        $('#filetable.accordion').accordion('open', next_idx)
     }
 }
 
